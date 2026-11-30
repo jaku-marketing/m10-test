@@ -338,6 +338,29 @@ main{position:relative}
 .ft__in{justify-content:center;text-align:center}
 @media (max-width:820px){.concept__txt{grid-column:1/-1}.concept p{font-size:15px;line-height:2}}
 @media (max-width:767px){.fv__card--strip .fv__facts dt{flex:0 0 92px;width:92px}}
+.hd__burger{position:relative;display:block;width:26px;height:18px}
+.hd__burger b{position:absolute;left:0;right:0;height:2.5px;border-radius:2px;background:currentColor;transition:translate .45s cubic-bezier(.7,0,.2,1),rotate .45s cubic-bezier(.7,0,.2,1),opacity .25s,width .35s}
+.hd__burger b:nth-child(1){top:0}.hd__burger b:nth-child(2){top:7.75px;width:70%;left:auto}.hd__burger b:nth-child(3){top:15.5px}
+.hd__menu[open]:not(.is-closing) .hd__burger b:nth-child(1){translate:0 7.75px;rotate:45deg}
+.hd__menu[open]:not(.is-closing) .hd__burger b:nth-child(2){opacity:0;width:0}
+.hd__menu[open]:not(.is-closing) .hd__burger b:nth-child(3){translate:0 -7.75px;rotate:-45deg}
+.hd__menu summary{position:relative;z-index:2;transition:color .3s}
+.hd__menu[open]:not(.is-closing) summary{color:#fff}
+.hd__menu nav{position:fixed;inset:0;top:0;min-width:0;border-radius:0;box-shadow:none;padding:calc(var(--hd) + 28px) 28px 40px;background:var(--primary);display:flex;flex-direction:column;justify-content:center;gap:4px;
+  clip-path:circle(0 at calc(100% - 38px) 30px);animation:menuIn .65s cubic-bezier(.7,0,.2,1) forwards}
+.hd__menu.is-closing nav{animation:menuOut .5s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes menuIn{to{clip-path:circle(150vmax at calc(100% - 38px) 30px)}}
+@keyframes menuOut{from{clip-path:circle(150vmax at calc(100% - 38px) 30px)}to{clip-path:circle(0 at calc(100% - 38px) 30px)}}
+.hd__menu nav a{position:relative;display:flex;align-items:baseline;gap:14px;padding:12px 4px;border-radius:0;font:800 clamp(28px,9vw,40px)/1.1 var(--font-en);color:#fff;letter-spacing:-.01em;border-bottom:1px solid rgba(255,255,255,.25);opacity:0;translate:0 24px;animation:menuItem .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.25s + var(--n) * .06s)}
+.hd__menu nav a::before{content:counter(mi,decimal-leading-zero);counter-increment:mi;font:600 12px/1 var(--font-en);opacity:.7}
+.hd__menu nav{counter-reset:mi}
+.hd__menu nav a:hover{background:none;color:#fff}
+.hd__menu nav a:active{translate:6px 0}
+.hd__menu.is-closing nav a{animation:menuItemOut .25s ease forwards}
+@keyframes menuItem{to{opacity:1;translate:0 0}}
+@keyframes menuItemOut{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -12px}}
+html.is-menu{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.hd__menu nav,.hd__menu nav a{animation:none;clip-path:none;opacity:1;translate:none}}
 </style>
 </head>
 <body>
@@ -353,7 +376,7 @@ main{position:relative}
       <a href="#message">MESSAGE</a><a href="#event">EVENT</a><a href="#program">PROGRAM</a><a href="#goods">GOODS</a><a href="#gallery">MEMORY</a>
     </nav>
     <a class="btn btn--red btn--sm hd__cta" href="#entry">参加を申し込む</a>
-    <details class="hd__menu"><summary aria-label="メニュー"><i data-icon="menu"></i></summary>
+    <details class="hd__menu"><summary aria-label="メニュー"><span class="hd__burger" aria-hidden="true"><b></b><b></b><b></b></span></summary>
       <nav aria-label="ページ内"><a href="#message">MESSAGE</a><a href="#event">EVENT</a><a href="#program">PROGRAM</a><a href="#goods">GOODS</a><a href="#gallery">MEMORY</a><a href="#entry">ENTRY</a></nav>
     </details>
   </div>
@@ -714,6 +737,30 @@ fit();addEventListener("resize",fit);addEventListener("load",fit);if(document.fo
     P.forEach(function (p) { var i = document.createElement("i"); i.style.cssText = "--x:" + p[0] + "%;--y:" + p[1] + "%;--s:" + p[2] + "px;--dl:" + p[3] + "s"; k.appendChild(i); });
     el.appendChild(k);
   });
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var m = document.querySelector(".hd__menu"); if (!m) return;
+  var sm = m.querySelector("summary"), links = [].slice.call(m.querySelectorAll("nav a"));
+  links.forEach(function (a, i) { a.style.setProperty("--n", i); });
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function close() {
+    if (!m.open || m.classList.contains("is-closing")) return;
+    if (reduce) { m.open = false; return; }
+    m.classList.add("is-closing");
+    setTimeout(function () { m.open = false; m.classList.remove("is-closing"); }, 480);
+  }
+  sm.addEventListener("click", function (e) { if (m.open) { e.preventDefault(); close(); } });
+  links.forEach(function (a) { a.addEventListener("click", function (e) {
+    e.stopImmediatePropagation(); e.preventDefault();
+    var id = a.getAttribute("href"), t = id && document.querySelector(id);
+    close();
+    setTimeout(function () { document.documentElement.classList.remove("is-menu"); if (t) { t.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); history.replaceState(null, "", id); } }, reduce ? 0 : 500);
+  }, true); });
+  m.addEventListener("toggle", function () { document.documentElement.classList.toggle("is-menu", m.open); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 })();
 </script>
 </body>
