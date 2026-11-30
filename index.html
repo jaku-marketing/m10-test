@@ -311,6 +311,29 @@ main{position:relative}
 .lb__nav--next{right:-72px}
 .lb__count{position:absolute;left:0;right:0;bottom:-40px;margin:0;text-align:center;font:600 13px/1 var(--font-en);letter-spacing:.1em;color:#fff}
 @media (max-width:900px){.lb__nav{top:auto;bottom:-64px;translate:none}.lb__nav--prev{left:0}.lb__nav--next{right:0}.lb__count{bottom:-46px}}
+.fv__intro svg{width:min(30vw,210px)}
+.kira,.ecard>.kira{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:2}
+.kira::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,var(--kira-shine,rgba(255,255,255,.4)) 50%,transparent 70%);translate:-110% 0}
+.kira i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--kira-star,#fff);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;scale:0}
+:is(.btn,.ecard,.lb__nav):hover .kira::before{animation:kiraShine .9s cubic-bezier(.4,0,.2,1)}
+:is(.btn,.ecard,.lb__nav):hover .kira i{animation:kiraTwinkle 1.1s ease-in-out var(--dl) infinite}
+@keyframes kiraShine{to{translate:110% 0}}
+@keyframes kiraTwinkle{0%,100%{opacity:0;scale:0;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}70%{opacity:.6;scale:.6}}
+.ecard,.lb__nav{--kira-shine:rgba(230,31,25,.12);--kira-star:#e61f19}
+.ecard:hover .kira i:nth-child(even){background:#ffc400}
+.btn--red:hover::after{translate:-110% 0}           
+.btn i,.ecard i{transition:none}
+.btn:hover i,.ecard:hover i{transform:none}
+.btn--anchor i{rotate:90deg;translate:0 0}
+.btn--anchor:hover i{translate:0 0;animation:arrowDown 1.1s cubic-bezier(.6,0,.3,1) infinite}
+.btn:not(.btn--anchor):hover i,.ecard:hover i,.lb__nav--next:hover i{animation:arrowRight 1.1s cubic-bezier(.6,0,.3,1) infinite}
+.lb__nav--prev:hover i{animation:arrowLeft 1.1s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes arrowDown{0%{translate:0 0;opacity:1}40%{translate:0 14px;opacity:0}41%{translate:0 -14px;opacity:0}80%,100%{translate:0 0;opacity:1}}
+@keyframes arrowRight{0%{translate:0 0;opacity:1}40%{translate:14px 0;opacity:0}41%{translate:-14px 0;opacity:0}80%,100%{translate:0 0;opacity:1}}
+@keyframes arrowLeft{0%{translate:0 0;opacity:1}40%{translate:-14px 0;opacity:0}41%{translate:14px 0;opacity:0}80%,100%{translate:0 0;opacity:1}}
+.btn{position:relative;overflow:hidden}
+.btn i{overflow:visible}
+@media (prefers-reduced-motion:reduce){.kira{display:none}.btn:hover i,.ecard:hover i,.lb__nav:hover i{animation:none}}
 </style>
 </head>
 <body>
@@ -673,6 +696,17 @@ fit();addEventListener("resize",fit);addEventListener("load",fit);if(document.fo
   lb.querySelector(".lb__nav--prev").addEventListener("click", function (e) { e.stopPropagation(); show(cur - 1, -1); });
   lb.querySelector(".lb__nav--next").addEventListener("click", function (e) { e.stopPropagation(); show(cur + 1, 1); });
   document.addEventListener("keydown", function (e) { if (!lb.open) return; if (e.key === "ArrowLeft") show(cur - 1, -1); if (e.key === "ArrowRight") show(cur + 1, 1); });
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var P = [[14, 22, 9, 0], [32, 70, 6, .25], [55, 18, 7, .5], [74, 64, 10, .15], [88, 30, 6, .4], [46, 82, 5, .65]];
+  [].forEach.call(document.querySelectorAll(".btn, .ecard, .lb__nav"), function (el) {
+    var k = document.createElement("span"); k.className = "kira"; k.setAttribute("aria-hidden", "true");
+    P.forEach(function (p) { var i = document.createElement("i"); i.style.cssText = "--x:" + p[0] + "%;--y:" + p[1] + "%;--s:" + p[2] + "px;--dl:" + p[3] + "s"; k.appendChild(i); });
+    el.appendChild(k);
+  });
 })();
 </script>
 </body>
