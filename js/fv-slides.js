@@ -5,8 +5,11 @@
   var img = document.querySelector(".fv__kv");
   if (!box || !img || !box.dataset.slides) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var srcs = box.dataset.slides.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-  if (srcs.length < 2) return;
+  function list(v) { return (v || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean); }
+  var sets = { pc: list(box.dataset.slides), sp: list(box.dataset.slidesSp) };
+  if (sets.pc.length < 2) return;
+  var mq = window.matchMedia("(max-width:767px)");
+  function modeNow() { return sets.sp.length === sets.pc.length && mq.matches ? "sp" : "pc"; }
 
   var HOLD = 4.5, MOVE = 1.8, FIRST = 1.6; // 見せる秒・切り替える秒・幕が開いてから最初に替わるまでの秒
   var cv = document.createElement("canvas");
@@ -87,7 +90,7 @@
   }
 
   
-  var tex = srcs.map(function (src) {
+  function mk(src) {
     var t = { t: gl.createTexture(), w: 0, h: 0, ok: false }, im = new Image();
     im.onload = function () {
       gl.bindTexture(gl.TEXTURE_2D, t.t);
@@ -101,7 +104,19 @@
     };
     im.src = src;
     return t;
-  });
+  }
+  var texSets = {};
+  function load(m) { if (!texSets[m]) texSets[m] = sets[m].map(mk); return texSets[m]; }
+  var mode = modeNow(), srcs = sets[mode], tex = load(mode), want = mode;
+  
+  function onMode() { want = modeNow(); if (want !== mode) load(want); }
+  if (mq.addEventListener) mq.addEventListener("change", onMode); else mq.addListener(onMode);
+  function swapMode() {
+    if (want === mode) return;
+    var t = texSets[want];
+    if (!t[cur].ok || !t[(cur + 1) % t.length].ok) return;
+    mode = want; srcs = sets[mode]; tex = t;
+  }
   function cover(t) {
     var pos = getComputedStyle(img).objectPosition.split(" ").map(function (s) { return parseFloat(s) / 100; });
     var fx = isNaN(pos[0]) ? 0.5 : pos[0], fy = isNaN(pos[1]) ? 0.5 : pos[1];
@@ -127,6 +142,7 @@
     if (!running) return;
     var dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1); last = now;
     t0 += dt;
+    swapMode();
     var nxt = (cur + 1) % srcs.length;
     if (!tex[cur].ok || !tex[nxt].ok) { t0 = Math.min(t0, HOLD); }
     var p = t0 < HOLD ? 0 : Math.min(1, (t0 - HOLD) / MOVE);
